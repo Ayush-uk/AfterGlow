@@ -1,0 +1,2 @@
+:root { --glow: #b4a0ff; }
+.card:hover { border-radius: 12px; display: flex; }

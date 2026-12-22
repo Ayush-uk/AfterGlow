@@ -1,0 +1,30 @@
+// Renders sample code with real TextMate grammars. A mock-up, not a VS Code screenshot.
+import fs from 'node:fs';
+import { createHighlighter } from 'shiki';
+import { Resvg } from '@resvg/resvg-js';
+const theme = JSON.parse(fs.readFileSync('themes/afterglow-color-theme.json'));
+const c = theme.colors;
+const hl = await createHighlighter({ themes: [theme], langs: ['tsx'] });
+const lines = hl.codeToTokensBase(fs.readFileSync('samples/demo.tsx', 'utf8').trimEnd(), { lang: 'tsx', theme: 'Afterglow' });
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const W = 1100, top = 80, lh = 23, H = top + lines.length * lh + 50;
+const rect = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+const text = (x, y, f, s, extra = '') => `<text x="${x}" y="${y}" fill="${f}" xml:space="preserve" ${extra}>${s}</text>`;
+let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" font-family="DejaVu Sans Mono, monospace" font-size="14">`;
+s += rect(0, 0, W, H, c['editor.background']) + rect(0, 0, 230, H, c['sideBar.background']);
+s += rect(230, 0, W - 230, 40, c['editorGroupHeader.tabsBackground']) + rect(230, 0, 140, 40, c['tab.activeBackground']) + rect(230, 0, 140, 2, c['tab.activeBorderTop']);
+s += text(252, 26, c['tab.activeForeground'], 'demo.tsx') + text(392, 26, c['tab.inactiveForeground'], 'demo.py');
+s += text(18, 26, c['sideBarTitle.foreground'], 'afterglow');
+s += rect(0, 66, 230, 24, c['list.activeSelectionBackground']);
+['demo.tsx', 'demo.py', 'demo.html', 'demo.css', 'demo.json', 'demo.md'].forEach((f, i) => s += text(32, 83 + i * 26, i ? c['sideBar.foreground'] : c.foreground, f));
+s += rect(230, top + 9 * lh - 17, W - 230, lh, c['editor.lineHighlightBackground']);
+lines.forEach((line, i) => {
+  const y = top + i * lh;
+  s += text(268, y, i === 9 ? c['editorLineNumber.activeForeground'] : c['editorLineNumber.foreground'], i + 1, 'text-anchor="end"');
+  s += `<text x="292" y="${y}" xml:space="preserve">` + line.map(t => `<tspan fill="${t.color}"${t.fontStyle & 1 ? ' font-style="italic"' : ''}>${esc(t.content)}</tspan>`).join('') + '</text>';
+});
+s += rect(0, H - 28, W, 28, c['statusBar.background']) + rect(0, H - 29, W, 1, c['statusBar.border']) + rect(0, H - 28, 34, 28, c['statusBarItem.remoteBackground']);
+s += text(48, H - 9, c['statusBar.foreground'], 'main    0 errors') + text(W - 18, H - 9, c['statusBar.foreground'], 'TypeScript JSX', 'text-anchor="end"') + '</svg>';
+const png = (svg, out, width) => fs.writeFileSync(out, new Resvg(svg, { fitTo: { mode: 'width', value: width }, font: { loadSystemFonts: true } }).render().asPng());
+png(s, 'images/preview.png', 1600);
+png(fs.readFileSync('images/icon.svg', 'utf8'), 'images/icon.png', 256);

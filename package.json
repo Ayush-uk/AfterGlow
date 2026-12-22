@@ -1,0 +1,27 @@
+{
+  "name": "afterglow-night",
+  "displayName": "Afterglow",
+  "description": "Code late. Stay inspired. A calm, premium dark theme with soft lavender light.",
+  "version": "1.0.0",
+  "publisher": "your-publisher-id",
+  "license": "MIT",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Themes"],
+  "keywords": ["dark theme", "purple", "pastel", "aesthetic", "low glare"],
+  "icon": "images/icon.png",
+  "galleryBanner": { "color": "#11111B", "theme": "dark" },
+  "contributes": {
+    "themes": [{ "label": "Afterglow", "uiTheme": "vs-dark", "path": "./themes/afterglow-color-theme.json" }]
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node scripts/build.js && node scripts/test.mjs",
+    "preview": "node scripts/preview.mjs",
+    "package": "npm test && vsce package --allow-missing-repository --no-rewrite-relative-links"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@vscode/vsce": "^3.0.0",
+    "shiki": "^1.29.0"
+  }
+}

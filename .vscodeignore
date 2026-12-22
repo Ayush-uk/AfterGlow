@@ -1,0 +1,9 @@
+.vscode/**
+src/**
+scripts/**
+samples/**
+node_modules/**
+images/icon.svg
+*.vsix
+*.zip
+.gitignore
